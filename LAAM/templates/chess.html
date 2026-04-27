@@ -1,0 +1,142 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<link rel="stylesheet" href="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.css">
+<style>
+.chess-container {
+    display: grid;
+    grid-template-columns: 3fr 1fr;
+    gap: 2rem;
+    height: calc(100vh - 150px);
+}
+@media (max-width: 768px) {
+    .chess-container { grid-template-columns: 1fr; height: auto; }
+}
+.board-section {
+    background: var(--surface-color);
+    padding: 1rem;
+    border-radius: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+#board { width: 100%; max-width: 600px; }
+.side-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+.panel-box {
+    background: var(--surface-color);
+    border-radius: 1rem;
+    padding: 1rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border-color);
+}
+.panel-box h3 { margin-bottom: 1rem; color: var(--primary-color); border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem; }
+.user-list { list-style: none; overflow-y: auto; flex: 1; }
+.user-list li {
+    padding: 0.5rem;
+    background: var(--surface-light);
+    margin-bottom: 0.5rem;
+    border-radius: 0.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+.challenge-btn {
+    background: var(--accent-color);
+    color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 0.25rem; cursor: pointer;
+}
+.chat-messages {
+    flex: 1;
+    background: var(--bg-color);
+    border-radius: 0.5rem;
+    padding: 0.5rem;
+    overflow-y: auto;
+    margin-bottom: 0.5rem;
+    min-height: 150px;
+}
+.chat-input { display: flex; gap: 0.5rem; }
+.chat-input input { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 1rem;">
+    <h1 style="color: #8b5cf6;"><i class="fas fa-chess"></i> غرفة الشطرنج</h1>
+</div>
+
+<div class="chess-container">
+    <div class="board-section">
+        <div id="game-info" style="margin-bottom: 1rem; text-align: center;">
+            <p>اختر لاعباً من القائمة للبدء أو انضم كمتفرج</p>
+        </div>
+        <div id="board"></div>
+        <div class="board-actions" style="margin-top: 1rem;">
+            <button class="btn btn-secondary" id="resetBtn">إعادة ضبط اللوحة</button>
+        </div>
+    </div>
+    
+    <div class="side-panel">
+        <div class="panel-box">
+            <h3><i class="fas fa-users"></i> المتواجدون في الغرفة</h3>
+            <ul class="user-list" id="active-users">
+                <!-- User list populated by socket -->
+            </ul>
+        </div>
+        <div class="panel-box">
+            <h3><i class="fas fa-comments"></i> شات المتفرجين</h3>
+            <div class="chat-messages" id="chess-chat-messages"></div>
+            <div class="chat-input">
+                <input type="text" id="chess-chat-input" placeholder="اكتب رسالة...">
+                <button class="btn btn-primary" id="chess-chat-send"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+<script src="https://unpkg.com/@chrisoakman/chessboardjs@1.0.0/dist/chessboard-1.0.0.min.js"></script>
+<script>
+    // Initialize Chessboard
+    var board = Chessboard('board', {
+        position: 'start',
+        pieceTheme: 'https://chessboardjs.com/img/chesspieces/wikipedia/{piece}.png'
+    });
+    
+    $('#resetBtn').on('click', board.start);
+
+    // Socket Logic
+    const socket = io('/chess');
+    let username = localStorage.getItem('username') || 'عضو_' + Math.floor(Math.random() * 1000);
+    localStorage.setItem('username', username);
+
+    socket.emit('join_chess_lobby', {username: username});
+
+    socket.on('lobby_update', (users) => {
+        const ul = document.getElementById('active-users');
+        ul.innerHTML = '';
+        users.forEach(u => {
+            if(u !== username) {
+                ul.innerHTML += `<li>${u} <button class="challenge-btn">تحدي</button></li>`;
+            } else {
+                ul.innerHTML += `<li>${u} (أنت)</li>`;
+            }
+        });
+    });
+
+    // Mock Chat
+    document.getElementById('chess-chat-send').addEventListener('click', () => {
+        const inp = document.getElementById('chess-chat-input');
+        if(inp.value.trim()) {
+            document.getElementById('chess-chat-messages').innerHTML += `<div><strong>${username}:</strong> ${inp.value}</div>`;
+            inp.value = '';
+        }
+    });
+</script>
+{% endblock %}

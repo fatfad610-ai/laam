@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block head %}
+<style>
+.page-header {
+    text-align: center;
+    margin-bottom: 2rem;
+}
+.page-header h1 { color: var(--primary-color); }
+.create-post {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    margin-bottom: 2rem;
+    border: 1px solid var(--border-color);
+}
+.post-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+.btn-secondary {
+    background-color: var(--surface-light);
+    color: var(--text-primary);
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+}
+.btn-secondary:hover { background-color: var(--border-color); }
+.feed { display: flex; flex-direction: column; gap: 1.5rem; }
+.post {
+    background: var(--surface-color);
+    padding: 1.5rem;
+    border-radius: 1rem;
+    border: 1px solid var(--border-color);
+}
+.post-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+.post-avatar {
+    width: 50px; height: 50px;
+    border-radius: 50%;
+    background: var(--primary-color);
+}
+.post-info h3 { font-size: 1.1rem; }
+.post-info span { font-size: 0.8rem; color: var(--text-secondary); }
+.post-content { margin-bottom: 1.5rem; }
+.post-comments {
+    border-top: 1px solid var(--border-color);
+    padding-top: 1rem;
+}
+.comment {
+    background: var(--surface-light);
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+.add-comment {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+.add-comment input { margin-bottom: 0; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-newspaper"></i> الأخبار والنشر</h1>
+    <p>شارك أفكارك، صورك، أو وثائقك مع مجتمع بوخضرة</p>
+</div>
+
+<div class="create-post">
+    <textarea id="post-text" placeholder="بم تفكر؟" rows="3"></textarea>
+    <div class="post-actions">
+        <label for="post-image" class="btn btn-secondary"><i class="fas fa-image"></i> صورة</label>
+        <input type="file" id="post-image" hidden accept="image/*">
+        <label for="post-doc" class="btn btn-secondary"><i class="fas fa-file-alt"></i> وثيقة</label>
+        <input type="file" id="post-doc" hidden accept=".pdf,.doc,.docx">
+        <button class="btn btn-primary" style="margin-right: auto;" onclick="alert('تم النشر بنجاح!')">نشر</button>
+    </div>
+</div>
+
+<div class="feed" id="feed">
+    <!-- Dummy Post -->
+    <div class="post">
+        <div class="post-header">
+            <div class="post-avatar"></div>
+            <div class="post-info">
+                <h3>أحمد المسؤول</h3>
+                <span>منذ ساعتين</span>
+            </div>
+        </div>
+        <div class="post-content">
+            <p>مرحباً بكم في الموقع الجديد لمقهى منجم بوخضرة. يمكنكم الآن مشاركة كل جديد هنا!</p>
+        </div>
+        <div class="post-comments">
+            <h4>التعليقات</h4>
+            <div class="comment">
+                <strong>علي:</strong> تصميم رائع جداً!
+            </div>
+            <div class="add-comment">
+                <input type="text" placeholder="اكتب تعليقاً...">
+                <button class="btn btn-primary"><i class="fas fa-paper-plane"></i></button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

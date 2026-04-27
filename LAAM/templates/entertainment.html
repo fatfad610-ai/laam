@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="page-header" style="text-align: center; margin-bottom: 3rem;">
+    <h1 style="color: var(--primary-color);"><i class="fas fa-gamepad"></i> الترفيه</h1>
+    <p>اختر ما يناسبك واستمتع بوقتك مع الأعضاء</p>
+</div>
+
+<div class="main-actions-grid">
+    <a href="/chess" class="action-card" style="border-color: #8b5cf6;">
+        <div class="card-icon" style="color: #8b5cf6;"><i class="fas fa-chess-board"></i></div>
+        <h2>الشطرنج</h2>
+        <p>تحدى أصدقاءك في لعبة الشطرنج وشاهد المباريات المباشرة</p>
+    </a>
+    <a href="/chat" class="action-card" style="border-color: #10b981;">
+        <div class="card-icon" style="color: #10b981;"><i class="fas fa-comments"></i></div>
+        <h2>الشات الجماعي</h2>
+        <p>تحدث مع الأعضاء وشارك في المحادثات الصوتية والمرئية</p>
+    </a>
+</div>
+{% endblock %}
